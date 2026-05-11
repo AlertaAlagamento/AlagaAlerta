@@ -94,13 +94,29 @@ class HomeScreen extends Component {
       <View style={s.container}>
         <View style={s.header}>
           <Text style={s.titulo}>Alertas Ativos</Text>
-          <TouchableOpacity
-            style={s.btnNovo}
-            onPress={() => navigation.navigate('NewReport')}
-          >
-            <Text style={s.btnNovoTxt}>+ Novo</Text>
-          </TouchableOpacity>
+          
+          {/* Adicionamos uma View com flexDirection 'row' para colocar os botões lado a lado */}
+          <View style={{ flexDirection: 'row', gap: SPACING.sm }}>
+            
+            {/* NOVO BOTÃO DE PERFIL */}
+            <TouchableOpacity
+              style={[s.btnNovo, { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border }]}
+              onPress={() => navigation.navigate('Profile')}
+            >
+              <Text style={[s.btnNovoTxt, { color: COLORS.textPrimary }]}>⚙️ Perfil</Text>
+            </TouchableOpacity>
+
+            {/* BOTÃO NOVO ORIGINAL */}
+            <TouchableOpacity
+              style={s.btnNovo}
+              onPress={() => navigation.navigate('NewReport')}
+            >
+              <Text style={s.btnNovoTxt}>+ Novo</Text>
+            </TouchableOpacity>
+
+          </View>
         </View>
+        
         <FlatList
           data={lista}
           keyExtractor={item => String(item.id)}
@@ -145,11 +161,11 @@ const s = StyleSheet.create({
     color: COLORS.textSecondary,
   },
 });
-const mapStateToProps = s => ({
-  lista: s.alerts.lista,
-  pagina: s.alerts.pagina,
-  temMais: s.alerts.temMais,
-  carregando: s.alerts.carregando,
+const mapStateToProps = state => ({
+  lista: state.alerts.lista,
+  pagina: state.alerts.pagina,
+  temMais: state.alerts.temMais,
+  carregando: state.alerts.carregando,
 });
 const mapDispatchToProps = {
   setAlertas,

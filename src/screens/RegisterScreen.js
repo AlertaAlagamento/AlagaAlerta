@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
@@ -60,14 +59,14 @@ class RegisterScreen extends Component {
     const { carregando } = this.state;
     return (
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={s.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={s.container}>
           <Text style={s.titulo}>Criar conta</Text>
           <TextInput
             style={s.input}
-            placeholder="Nome completo"
+            placeholder="Nome de Usuário"
             onChangeText={t => this.setState({ nome: t })}
           />
           <TextInput
@@ -109,6 +108,7 @@ class RegisterScreen extends Component {
 }
 
 const s = StyleSheet.create({
+  keyboardView: { flex: 1 },
   container: {
     flexGrow: 1,
     backgroundColor: COLORS.surface,

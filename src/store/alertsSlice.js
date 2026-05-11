@@ -6,13 +6,23 @@ const alertsSlice = createSlice({
   initialState: { lista: [], pagina: 0, temMais: true, carregando: false },
   reducers: {
     setAlertas: (state, action) => {
-      state.lista = action.payload;
+      // Limpa possíveis duplicados vindos do primeiro carregamento
+      state.lista = action.payload.filter((alerta, index, self) =>
+        index === self.findIndex((t) => t.id === alerta.id)
+      );
       state.pagina = 1;
       state.temMais = action.payload.length === PAGINA_SIZE;
       state.carregando = false;
     },
     adicionarPagina: (state, action) => {
-      state.lista = [...state.lista, ...action.payload];
+      // Junta a lista atual com a nova página
+      const listaCombinada = [...state.lista, ...action.payload];
+      
+      // Filtra para manter apenas IDs únicos
+      state.lista = listaCombinada.filter((alerta, index, self) =>
+        index === self.findIndex((t) => t.id === alerta.id)
+      );
+      
       state.pagina += 1;
       state.temMais = action.payload.length === PAGINA_SIZE;
       state.carregando = false;

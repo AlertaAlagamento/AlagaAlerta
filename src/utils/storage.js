@@ -1,5 +1,4 @@
 import { storage, sessionStorage } from '../config/mmkv';
-import { PAGINA_SIZE } from '../constants/tables';
 
 // Normaliza cidade para comparacao consistente
 // "Sao Paulo", "SAO PAULO", "sao paulo" -> "sao paulo"
