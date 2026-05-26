@@ -37,7 +37,24 @@ export const authService = {
   usuarioAtual: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error) throw error;
-    return data?.user ?? null;
+    
+    const user = data?.user ?? null;
+    
+    // NOVO: Vai à tabela de utilizadores buscar o nome real
+    if (user) {
+      const { data: perfil } = await supabase
+        .from(TABLES.USUARIOS)
+        .select('nome, cidade')
+        .eq('id', user.id)
+        .single();
+        
+      if (perfil) {
+        user.nome = perfil.nome;
+        user.cidade = perfil.cidade;
+      }
+    }
+    
+    return user;
   },
   // Retorna funcao wrapper — mais seguro que retornar o metodo diretamente
   onAuthChange: callback => {

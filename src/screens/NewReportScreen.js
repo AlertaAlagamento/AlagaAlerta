@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { connect } from 'react-redux';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
-import { Picker } from '@react-native-picker/picker'; 
+import { Picker } from '@react-native-picker/picker';
+import { adicionarNovoAlerta } from '../store/alertsSlice'; 
 import { alertService } from '../services/alertService';
 import { storageService } from '../services/storageService';
 import { authService } from '../services/authService';
@@ -17,7 +18,8 @@ class NewReportScreen extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      titulo: '', descricao: '', endereco: '', 
+      titulo: '', descricao: '', endereco: '',
+      bairro: '', 
       estado: '', cidade: '', // Campos de localização
       estados: [], cidades: [], // Listas populadas pelo IBGE
       nivel: 'medio', fotoUri: null, enviando: false,
@@ -80,11 +82,12 @@ class NewReportScreen extends Component {
   enviar = async () => {
     if (this.state.enviando) return;
 
-    const { titulo, descricao, endereco, cidade, estado, nivel, fotoUri } = this.state;
+    const { titulo, descricao, endereco, bairro, cidade, estado, nivel, fotoUri } = this.state;
 
     if (!validators.obrigatorio(titulo)) return Alert.alert('Campo obrigatorio', 'Informe o titulo.');
     if (!validators.obrigatorio(descricao)) return Alert.alert('Campo obrigatorio', 'Informe a descricao.');
     if (!validators.obrigatorio(endereco)) return Alert.alert('Campo obrigatorio', 'Informe o endereco.');
+    if (!validators.obrigatorio(bairro)) return Alert.alert('Campo obrigatorio', 'Informe o bairro.');
     if (!validators.obrigatorio(estado)) return Alert.alert('Campo obrigatorio', 'Selecione o estado.');
     if (!validators.obrigatorio(cidade)) return Alert.alert('Campo obrigatorio', 'Selecione a cidade.');
     if (!validators.nivel(nivel)) return Alert.alert('Campo invalido', 'Selecione o nivel de risco.');
@@ -95,16 +98,24 @@ class NewReportScreen extends Component {
       let foto_url = null;
       if (fotoUri) foto_url = await storageService.uploadFoto(fotoUri);
 
-      await alertService.criar({
+      // 1. Guardamos o resultado do banco de dados numa variável
+      const novoAlertaCriado = await alertService.criar({
         titulo,
         descricao,
         endereco,
+        bairro,
         cidade: normalizarCidade(cidade),
+        estado,
         nivel,
         foto_url,
         criador_id:   usuario.id,
         criador_nome: usuario.nome || `Cidadão Anônimo #${usuario.id.substring(0, 6).toUpperCase()}`,
       });
+
+      
+      if (novoAlertaCriado) {
+        this.props.dispatch(adicionarNovoAlerta(novoAlertaCriado));
+      }
 
       Alert.alert('Sucesso!', 'Alerta enviado com sucesso.', [
         { text: 'OK', onPress: () => this.props.navigation.goBack() },
@@ -152,6 +163,11 @@ class NewReportScreen extends Component {
         <Text style={s.rotulo}>Endereco *</Text>
         <TextInput style={s.input} placeholder="Ex: Av. Principal, 1000"
           onChangeText={t => this.setState({ endereco: t })} />
+
+        <Text style={s.rotulo}>Bairro *</Text>
+        <TextInput style={s.input} placeholder="Ex: Centro, Copacabana, etc."
+          value={this.state.bairro}
+          onChangeText={t => this.setState({ bairro: t })} />
 
         {/* --- INÍCIO DOS MENUS DO IBGE --- */}
         <Text style={s.rotulo}>Estado *</Text>

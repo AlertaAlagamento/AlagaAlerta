@@ -4,10 +4,11 @@ import {
   StyleSheet, Alert, ActivityIndicator, Linking, Platform
 } from 'react-native';
 import { connect } from 'react-redux';
-import { WebView } from 'react-native-webview'; // <-- NOVO IMPORT DO MAPA
+import { WebView } from 'react-native-webview'; 
 import { alertService } from '../services/alertService';
 import { authService } from '../services/authService';
 import { COLORS, FONTS, SPACING, RADIUS } from '../constants/theme';
+import { removerAlerta } from '../store/alertsSlice';
 
 const NIVEL = {
   alto:  { cor: COLORS.danger,  label: 'ALTO' },
@@ -36,7 +37,9 @@ class DetailScreen extends Component {
         onPress: async () => {
           this.setState({ encerrando: true });
           try {
+            
             await alertService.encerrar(alerta.id);
+            this.props.dispatch(removerAlerta(alerta.id));
             Alert.alert('Sucesso', 'Alerta encerrado.', [
               { text: 'OK', onPress: () => this.props.navigation.goBack() }
             ]);
